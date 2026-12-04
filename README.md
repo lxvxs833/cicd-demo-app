@@ -112,3 +112,43 @@ Freelance Software & Systems Developer | Technical Writer
 ## 📚 License
 
 This project is licensed under the MIT License – see the `LICENSE` file for details.
+
+## Локальный CI/CD: Jenkins + Docker + Ansible
+
+Адрес сервиса: http://127.0.0.1:18080 (порт задаётся параметром APP_PORT).
+Внутри контейнера сервер слушает 0.0.0.0:8080.
+
+- GET /health -> 200, {"status": "ok"}
+- GET /add?a=2&b=3 -> 200, {"result": 5}
+- GET /add?a=abc&b=3 -> 400
+
+### Запуск тестов
+```
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt flake8 coverage
+python3 -m unittest discover -s tests -v
+coverage run -m unittest discover -s tests
+coverage xml -o coverage.xml
+flake8 src tests
+```
+
+### Docker
+```
+docker build -t student-app:test .
+docker run -d --name test-app -p 127.0.0.1:18080:8080 student-app:test
+curl http://127.0.0.1:18080/health
+docker rm -f test-app
+```
+
+### Ansible
+```
+ansible-playbook --syntax-check ansible/deploy.yml
+ansible-playbook ansible/deploy.yml -e image=student-app:ТЕГ -e app_port=18080
+```
+
+### Остановить / удалить только учебный контейнер
+```
+docker stop student-app
+docker rm -f student-app
+```
